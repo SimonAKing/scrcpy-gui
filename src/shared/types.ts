@@ -460,7 +460,7 @@ export interface BatchRunEvent {
   report?: BatchRunReport
 }
 
-export type Locale = 'en' | 'zh-CN' | 'zh-TW' | 'ru'
+export type Locale = 'en' | 'zh-CN' | 'zh-TW' | 'ru' | 'pt-BR'
 
 export interface PersistedConfig {
   runtime: RuntimeConfig

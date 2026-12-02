@@ -684,7 +684,7 @@ handle('dialog:record-directory', async () => {
 })
 handle('config:load', async (_event, legacyJson: string, requestedLocale: Locale) => {
   const legacy = boundedString(legacyJson, 'legacy config', 2 * 1024 * 1024, true)
-  if (!['en', 'zh-CN', 'zh-TW', 'ru'].includes(requestedLocale)) throw new TypeError('locale is not supported.')
+  if (!['en', 'zh-CN', 'zh-TW', 'ru' , 'pt-BR'].includes(requestedLocale)) throw new TypeError('locale is not supported.')
   if (!configRepository) throw new Error('Configuration repository is not ready.')
   const loaded = await configRepository.load(legacy, requestedLocale)
   quitRuntime = runtimeConfig(loaded.config.runtime)
