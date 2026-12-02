@@ -78,8 +78,9 @@ const controlActions: DeviceControlAction[] = [
 
 function detectedLocale(): PersistedConfig['locale'] {
   const locale = navigator.language.toLowerCase()
-  if (locale.includes('zh-tw') || locale.includes('zh-hk')) return 'zh-TW'
+  if (locale.includes('zh-tw') || locale.includes('zh-hk')) return 'zh-TW'  
   if (locale.startsWith('ru')) return 'ru'
+  if (locale.startsWith('pt')) return 'pt-BR'
   return locale.startsWith('zh') ? 'zh-CN' : 'en'
 }
 
@@ -559,8 +560,7 @@ async function launchSelected(): Promise<void> {
     return
   }
   const result = await window.scrcpy.start(runtimeSnapshot(), launches)
-  if (!result.ok) toast('error', operationErrorMessage(result, t('operationFailed')))
-}
+  if (!result.ok) toast('error', operationErrorMessage(result, t('operationFailed')))}
 
 async function previewSelected(): Promise<void> {
   if (config.launch.scene === 'otg') {
@@ -1570,8 +1570,12 @@ onBeforeUnmount(() => {
       </nav>
       <div class="top-actions">
         <select v-model="config.locale" aria-label="Language">
-          <option value="en">English</option><option value="zh-CN">简体中文</option><option value="zh-TW">繁體中文</option><option value="ru">Русский</option>
+          <option value="en">English</option><option value="zh-CN">简体中文</option><option value="zh-TW">繁體中文</option><option value="ru">Русский</option><option value="pt-BR">Português (Brasil)</option>
         </select>
+        
+        
+        
+        
         <button class="secondary compact" @click="openGithub">{{ t('openGithub') }}</button>
       </div>
     </header>

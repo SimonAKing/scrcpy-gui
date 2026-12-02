@@ -26,7 +26,7 @@ import { readBoundedRegularUtf8File } from './safeFile'
 
 const MAX_CONFIG_BYTES = 2 * 1024 * 1024
 const MAX_COLLECTION_SIZE = 1_000
-const locales = new Set<Locale>(['en', 'zh-CN', 'zh-TW', 'ru'])
+const locales = new Set<Locale>(['en', 'zh-CN', 'zh-TW', 'ru','pt-BR'])
 
 function object(value: unknown, name: string): Record<string, unknown> {
   if (!value || typeof value !== 'object' || Array.isArray(value)) throw new TypeError(`${name} must be an object.`)
