@@ -46,7 +46,7 @@ Scrcpy is a fast, lightweight application maintained by Genymobile. It mirrors a
 - SDK, UHID, and AOA keyboard modes, with a configurable scrcpy shortcut modifier
 - Real launch status and stderr logs instead of reporting success before scrcpy is running
 - Optional notification muting and minimize-to-tray behavior
-- English, Simplified Chinese, Traditional Chinese, and Russian interface languages
+- English, Simplified Chinese, Traditional Chinese, Russian, and Korean interface languages
 - Sandboxed Electron renderer, context isolation, restricted IPC, and argument-safe process launching
 - Automated validation and release builds for Windows, macOS, and Linux
 

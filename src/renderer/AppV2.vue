@@ -78,6 +78,7 @@ const controlActions: DeviceControlAction[] = [
 
 function detectedLocale(): PersistedConfig['locale'] {
   const locale = navigator.language.toLowerCase()
+  if (locale.startsWith('ko')) return 'ko-KR'
   if (locale.includes('zh-tw') || locale.includes('zh-hk')) return 'zh-TW'
   if (locale.startsWith('ru')) return 'ru'
   return locale.startsWith('zh') ? 'zh-CN' : 'en'
@@ -1570,7 +1571,7 @@ onBeforeUnmount(() => {
       </nav>
       <div class="top-actions">
         <select v-model="config.locale" aria-label="Language">
-          <option value="en">English</option><option value="zh-CN">简体中文</option><option value="zh-TW">繁體中文</option><option value="ru">Русский</option>
+          <option value="en">English</option><option value="ko-KR">한국어</option><option value="zh-CN">简体中文</option><option value="zh-TW">繁體中文</option><option value="ru">Русский</option>
         </select>
         <button class="secondary compact" @click="openGithub">{{ t('openGithub') }}</button>
       </div>

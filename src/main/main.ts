@@ -278,6 +278,23 @@ function createWindow(): void {
   }
 }
 
+function updateTrayMenu(locale: Locale = 'en'): void {
+  if (!tray) return
+  tray.setContextMenu(
+    Menu.buildFromTemplate(
+      locale === 'ko-KR'
+        ? [
+            { label: 'Scrcpy GUI 열기', click: () => mainWindow?.show() },
+            { label: '종료', click: () => app.quit() }
+          ]
+        : [
+            { label: 'Show Scrcpy GUI', click: () => mainWindow?.show() },
+            { label: 'Quit', click: () => app.quit() }
+          ]
+    )
+  )
+}
+
 function createTray(): void {
   const iconPath = app.isPackaged
     ? join(process.resourcesPath, 'icons/tray.png')
@@ -285,12 +302,7 @@ function createTray(): void {
   const icon = nativeImage.createFromPath(iconPath)
   tray = new Tray(process.platform === 'darwin' ? icon.resize({ width: 16, height: 16 }) : icon)
   tray.setToolTip('Scrcpy GUI')
-  tray.setContextMenu(
-    Menu.buildFromTemplate([
-      { label: 'Show Scrcpy GUI', click: () => mainWindow?.show() },
-      { label: 'Quit', click: () => app.quit() }
-    ])
-  )
+  updateTrayMenu()
   tray.on('click', () => mainWindow?.show())
 }
 
@@ -684,17 +696,20 @@ handle('dialog:record-directory', async () => {
 })
 handle('config:load', async (_event, legacyJson: string, requestedLocale: Locale) => {
   const legacy = boundedString(legacyJson, 'legacy config', 2 * 1024 * 1024, true)
-  if (!['en', 'zh-CN', 'zh-TW', 'ru'].includes(requestedLocale)) throw new TypeError('locale is not supported.')
+  if (!['en', 'zh-CN', 'zh-TW', 'ru', 'ko-KR'].includes(requestedLocale)) throw new TypeError('locale is not supported.')
   if (!configRepository) throw new Error('Configuration repository is not ready.')
   const loaded = await configRepository.load(legacy, requestedLocale)
   quitRuntime = runtimeConfig(loaded.config.runtime)
   killAdbOnQuit = loaded.config.killAdbOnQuit
+  updateTrayMenu(loaded.config.locale)
   void processQueuedOpenApks()
   return loaded
 })
-handle('config:save', (_event, revision: number, config: PersistedConfig) => {
+handle('config:save', async (_event, revision: number, config: PersistedConfig) => {
   if (!configRepository) throw new Error('Configuration repository is not ready.')
-  return configRepository.save(nonNegativeInteger(revision, 'config revision'), config)
+  const saved = await configRepository.save(nonNegativeInteger(revision, 'config revision'), config)
+  if (saved.ok) updateTrayMenu(configRepository.snapshot()?.locale ?? config.locale)
+  return saved
 })
 handle('profile:export', async (_event, value: unknown) => {
   try {
