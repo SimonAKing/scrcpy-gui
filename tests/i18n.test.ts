@@ -34,6 +34,10 @@ describe('ko-KR localization and scrcpy 5.0.1 compatibility', () => {
     for (const locale of preservedLocales) {
       expect(translate(locale, 'devices').trim().length).toBeGreaterThan(0)
       expect(translate(locale, 'settings').trim().length).toBeGreaterThan(0)
+      for (const key of ['theme', 'themeSystem', 'themeLight', 'themeDark']) {
+        expect(translate(locale, key)).not.toBe(key)
+        if (locale !== 'en') expect(translate(locale, key)).not.toBe(translate('en', key))
+      }
     }
 
     expect(translate('ko-KR', 'devices')).toBe('기기')

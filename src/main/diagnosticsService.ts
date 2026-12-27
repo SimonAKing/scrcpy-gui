@@ -109,6 +109,7 @@ function configSummary(config: PersistedConfig | undefined): Record<string, unkn
       deviceGroups: config.groups.length
     },
     settings: {
+      theme: config.theme,
       minimizeToTray: config.minimizeToTray,
       killAdbOnQuit: config.killAdbOnQuit,
       autoSelectFirstDevice: config.autoSelectFirstDevice,

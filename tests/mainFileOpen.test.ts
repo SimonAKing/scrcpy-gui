@@ -11,6 +11,7 @@ const state = vi.hoisted(() => ({
   inputListeners: new Map<string, (...args: any[]) => any>(),
   resolveReady: undefined as (() => void) | undefined,
   window: undefined as any,
+  nativeTheme: { themeSource: 'system', shouldUseDarkColors: false, on: vi.fn() },
   showMessageBox: vi.fn(async (_window: unknown, _options: unknown) => ({ response: 0, checkboxChecked: false })),
   register: vi.fn(), listDevices: vi.fn(async (_runtime: unknown) => ({ ok: true, data: [
     { serial: 'PHONE', model: 'Pixel', product: 'pixel', device: 'pixel', state: 'device', connection: 'usb' }
@@ -46,6 +47,7 @@ vi.mock('electron', () => ({
   ipcMain: { handle: (name: string, callback: (...args: any[]) => any) => state.ipcHandlers.set(name, callback) },
   Menu: { buildFromTemplate: () => ({}) },
   nativeImage: { createFromPath: () => ({ resize: () => ({}) }) },
+  nativeTheme: state.nativeTheme,
   session: { defaultSession: { setPermissionRequestHandler() {} } }, shell: {},
   Tray: class { setToolTip() {} setContextMenu() {} on() {} }
 }))
@@ -84,6 +86,21 @@ describe('main-process file opening and shortcut boundaries', () => {
   it('rejects config loading from an untrusted sender', async () => {
     await expect(state.ipcHandlers.get('config:load')!({ sender: {}, senderFrame: {} }, '', 'en'))
       .rejects.toThrow('untrusted renderer')
+  })
+
+  it('applies the theme once it is saved and ignores rejected values', async () => {
+    const window = state.window
+    const event = { sender: window.webContents, senderFrame: window.webContents.mainFrame }
+    const loaded = await state.ipcHandlers.get('config:load')!(event, '', 'en')
+    expect(state.nativeTheme.themeSource).toBe('system')
+
+    const save = state.ipcHandlers.get('config:save')!
+    const saved = await save(event, loaded.revision, { ...loaded.config, theme: 'dark' })
+    expect(saved.ok).toBe(true)
+    expect(state.nativeTheme.themeSource).toBe('dark')
+
+    expect((await save(event, saved.data.revision, { ...loaded.config, theme: 'sepia' })).ok).toBe(false)
+    expect(state.nativeTheme.themeSource).toBe('dark')
   })
 
   it('does not dispatch device shortcuts from a hidden or untrusted window', () => {

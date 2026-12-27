@@ -160,6 +160,44 @@ describe('ConfigRepository', () => {
     expect(JSON.parse(await readFile(join(directory, 'config.json'), 'utf8'))).toMatchObject({ revision: 2 })
   })
 
+  it('defaults to the system theme for existing files and keeps a saved choice', async () => {
+    const { directory, store } = await repository()
+    const path = join(directory, 'config.json')
+    expect(await store.storedTheme()).toBe('system')
+    const loaded = await store.load('', 'ru')
+    const existing = JSON.parse(await readFile(path, 'utf8'))
+
+    for (const theme of [undefined, 'sepia']) {
+      existing.appearance = { muteNotifications: true, theme }
+      await writeFile(path, JSON.stringify(existing), 'utf8')
+      const upgraded = await new ConfigRepository(directory, () => fixedNow).load('', 'en')
+      expect(upgraded.migration.source).toBe('existing-v3')
+      expect(upgraded.config).toMatchObject({ theme: 'system', locale: 'ru', muteNotifications: true })
+    }
+
+    expect((await store.save(loaded.revision, { ...loaded.config, theme: 'dark' })).ok).toBe(true)
+    expect(await new ConfigRepository(directory).storedTheme()).toBe('dark')
+    expect((await new ConfigRepository(directory).load('', 'en')).config.theme).toBe('dark')
+  })
+
+  it('rejects an unsupported theme on save', async () => {
+    const { store } = await repository()
+    const loaded = await store.load('', 'en')
+    expect((await store.save(loaded.revision, { ...loaded.config, theme: 'sepia' })).ok).toBe(false)
+    expect(store.snapshot()?.theme).toBe('system')
+  })
+
+  it('reads the startup theme from the backup and tolerates unreadable files', async () => {
+    const { directory, store } = await repository()
+    const loaded = await store.load('', 'en')
+    await store.save(loaded.revision, { ...loaded.config, theme: 'dark' })
+    await store.save(loaded.revision + 1, { ...loaded.config, theme: 'light' })
+    await writeFile(join(directory, 'config.json'), '{corrupt', 'utf8')
+    expect(await new ConfigRepository(directory).storedTheme()).toBe('dark')
+    await writeFile(join(directory, 'config.json'), JSON.stringify({ schemaVersion: 4 }), 'utf8')
+    expect(await new ConfigRepository(directory).storedTheme()).toBe('system')
+  })
+
   it('recovers a corrupt primary from the last validated backup without backing up corruption', async () => {
     const { directory, store } = await repository()
     const loaded = await store.load('', 'en')
