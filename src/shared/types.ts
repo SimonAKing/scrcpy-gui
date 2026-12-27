@@ -461,6 +461,7 @@ export interface BatchRunEvent {
 }
 
 export type Locale = 'en' | 'zh-CN' | 'zh-TW' | 'ru' | 'ko-KR'
+export type ThemePreference = 'system' | 'light' | 'dark'
 
 export interface PersistedConfig {
   runtime: RuntimeConfig
@@ -472,6 +473,7 @@ export interface PersistedConfig {
   automations: AutomationMacro[]
   groups: DeviceGroupView[]
   locale: Locale
+  theme: ThemePreference
   muteNotifications: boolean
   minimizeToTray: boolean
   killAdbOnQuit: boolean
@@ -518,6 +520,7 @@ export interface AppConfigV3 {
   revision: number
   locale: Locale
   appearance: {
+    theme: ThemePreference
     muteNotifications: boolean
   }
   runtime: {

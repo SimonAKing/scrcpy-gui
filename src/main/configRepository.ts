@@ -16,7 +16,8 @@ import type {
   Locale,
   OperationResult,
   PersistedConfig,
-  WirelessTarget
+  WirelessTarget,
+  ThemePreference
 } from '../shared/types'
 import { configView, defaultPersistedConfig, legacyConfigView } from '../shared/config'
 import { automationMacro, boundedString, launchConfig, runtimeConfig, strictBoolean } from './ipcValidation'
@@ -27,6 +28,7 @@ import { readBoundedRegularUtf8File } from './safeFile'
 const MAX_CONFIG_BYTES = 2 * 1024 * 1024
 const MAX_COLLECTION_SIZE = 1_000
 const locales = new Set<Locale>(['en', 'zh-CN', 'zh-TW', 'ru', 'ko-KR'])
+const themes = new Set<ThemePreference>(['system', 'light', 'dark'])
 
 function object(value: unknown, name: string): Record<string, unknown> {
   if (!value || typeof value !== 'object' || Array.isArray(value)) throw new TypeError(`${name} must be an object.`)
@@ -49,6 +51,12 @@ function locale(value: unknown, fallback?: Locale): Locale {
   if (typeof value === 'string' && locales.has(value as Locale)) return value as Locale
   if (fallback) return fallback
   throw new TypeError('locale is not supported.')
+}
+
+function theme(value: unknown, fallback?: ThemePreference): ThemePreference {
+  if (typeof value === 'string' && themes.has(value as ThemePreference)) return value as ThemePreference
+  if (fallback) return fallback
+  throw new TypeError('theme is not supported.')
 }
 
 function stringRecord(value: unknown, name: string, booleanValues = false): Record<string, string | boolean> {
@@ -167,6 +175,7 @@ export function validatePersistedConfig(value: unknown): PersistedConfig {
     automations,
     groups,
     locale: configLocale,
+    theme: theme(source.theme),
     muteNotifications: strictBoolean(source.muteNotifications, 'config.muteNotifications'),
     minimizeToTray: strictBoolean(source.minimizeToTray, 'config.minimizeToTray'),
     killAdbOnQuit: strictBoolean(source.killAdbOnQuit, 'config.killAdbOnQuit'),
@@ -224,6 +233,7 @@ function safeLegacyConfig(value: unknown, fallbackLocale: Locale): { config: Per
       automations: dedupe(acceptItems(candidate.automations, (item, index) => automation(item, `legacy.automations[${index}]`)), (item) => item.id),
       groups: dedupe(acceptItems(candidate.groups, (item, index) => groupView(item, `legacy.groups[${index}]`)), (item) => item.id),
       locale: locale(candidate.locale, fallbackLocale),
+      theme: theme(candidate.theme, defaults.theme),
       muteNotifications: accept(() => strictBoolean(candidate.muteNotifications, 'legacy.muteNotifications'), defaults.muteNotifications),
       minimizeToTray: accept(() => strictBoolean(candidate.minimizeToTray, 'legacy.minimizeToTray'), defaults.minimizeToTray),
       killAdbOnQuit: accept(() => strictBoolean(candidate.killAdbOnQuit, 'legacy.killAdbOnQuit'), defaults.killAdbOnQuit),
@@ -273,7 +283,7 @@ function configFromView(view: PersistedConfig, revision: number, previous: AppCo
   for (const device of knownDevices) device.groupIds = groupIdsByDevice.get(device.id) || []
   return {
     schemaVersion: 3, revision, locale: view.locale,
-    appearance: { muteNotifications: view.muteNotifications },
+    appearance: { theme: view.theme, muteNotifications: view.muteNotifications },
     runtime: { mode: view.runtime.scrcpyPath ? 'custom' : 'bundled', customScrcpyPath: view.runtime.scrcpyPath },
     defaults: {
       launch: structuredClone(view.launch), minimizeToTray: view.minimizeToTray,
@@ -344,7 +354,11 @@ export function validateAppConfigV3(value: unknown): AppConfigV3 {
   if (groups.some((item) => new Set(item.deviceIds).size !== item.deviceIds.length)) throw new TypeError('A group contains duplicate devices.')
   return {
     schemaVersion: 3, revision: integer(source.revision, 'configV3.revision'), locale: configLocale,
-    appearance: { muteNotifications: strictBoolean(appearance.muteNotifications, 'configV3.appearance.muteNotifications') },
+    appearance: {
+      // Config files written before themes existed have no value here and must still load.
+      theme: theme(appearance.theme, 'system'),
+      muteNotifications: strictBoolean(appearance.muteNotifications, 'configV3.appearance.muteNotifications')
+    },
     runtime: {
       mode: runtime.mode,
       customScrcpyPath: runtime.mode === 'bundled'
@@ -386,6 +400,16 @@ export class ConfigRepository {
 
   snapshot(): PersistedConfig | undefined {
     return this.current ? structuredClone(configView(this.current)) : undefined
+  }
+
+  /** Reads the saved theme without loading the configuration, so the first window can open in the right colors. */
+  async storedTheme(): Promise<ThemePreference> {
+    try {
+      const stored = this.current || await this.readValidated(this.configPath) || await this.readValidated(this.backupPath)
+      return stored?.appearance.theme || 'system'
+    } catch {
+      return 'system'
+    }
   }
 
   async save(expectedRevision: number, value: unknown): Promise<OperationResult<ConfigSaveResult>> {

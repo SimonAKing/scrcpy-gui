@@ -1,4 +1,4 @@
-import { app, BrowserWindow, clipboard, dialog, globalShortcut, ipcMain, Menu, nativeImage, session, shell, Tray } from 'electron'
+import { app, BrowserWindow, clipboard, dialog, globalShortcut, ipcMain, Menu, nativeImage, nativeTheme, session, shell, Tray } from 'electron'
 import { basename, dirname, extname, join } from 'node:path'
 import { pathToFileURL } from 'node:url'
 import { randomUUID } from 'node:crypto'
@@ -229,6 +229,13 @@ eventStore.subscribe((event) => {
   if (mainWindow && !mainWindow.isDestroyed()) mainWindow.webContents.send('app:event', event)
 })
 
+// Matches --page in styles.css so the window never flashes the other theme while loading.
+const windowBackground = (): string => nativeTheme.shouldUseDarkColors ? '#17191d' : '#f5f6f8'
+
+nativeTheme.on('updated', () => {
+  if (mainWindow && !mainWindow.isDestroyed()) mainWindow.setBackgroundColor(windowBackground())
+})
+
 function createWindow(): void {
   mainWindow = new BrowserWindow({
     width: 1120,
@@ -237,7 +244,7 @@ function createWindow(): void {
     minHeight: 640,
     title: 'Scrcpy GUI',
     show: false,
-    backgroundColor: '#0b1020',
+    backgroundColor: windowBackground(),
     webPreferences: {
       preload: join(__dirname, '../preload/preload.js'),
       contextIsolation: true,
@@ -702,13 +709,17 @@ handle('config:load', async (_event, legacyJson: string, requestedLocale: Locale
   quitRuntime = runtimeConfig(loaded.config.runtime)
   killAdbOnQuit = loaded.config.killAdbOnQuit
   updateTrayMenu(loaded.config.locale)
+  nativeTheme.themeSource = loaded.config.theme
   void processQueuedOpenApks()
   return loaded
 })
 handle('config:save', async (_event, revision: number, config: PersistedConfig) => {
   if (!configRepository) throw new Error('Configuration repository is not ready.')
   const saved = await configRepository.save(nonNegativeInteger(revision, 'config revision'), config)
-  if (saved.ok) updateTrayMenu(configRepository.snapshot()?.locale ?? config.locale)
+  if (saved.ok && saved.data) {
+    updateTrayMenu(saved.data.config.locale)
+    nativeTheme.themeSource = saved.data.config.theme
+  }
   return saved
 })
 handle('profile:export', async (_event, value: unknown) => {
@@ -1181,6 +1192,7 @@ app.whenReady().then(async () => {
     }
   })
   await runtimeUpdater.initialize()
+  nativeTheme.themeSource = await configRepository.storedTheme()
   configureSessionSecurity()
   createWindow()
   createTray()

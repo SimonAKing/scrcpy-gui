@@ -63,7 +63,7 @@ export function normalizedLaunch(stored?: Partial<LaunchConfig>): LaunchConfig {
 
 export function defaultPersistedConfig(locale: Locale): PersistedConfig {
   return {
-    runtime: { scrcpyPath: '' }, locale, muteNotifications: false, minimizeToTray: false, killAdbOnQuit: false,
+    runtime: { scrcpyPath: '' }, locale, theme: 'system', muteNotifications: false, minimizeToTray: false, killAdbOnQuit: false,
     bossKeyEnabled: false, bossKeyAccelerator: 'CommandOrControl+Shift+B', autoSelectFirstDevice: true,
     autoLaunchDevices: {}, launch: defaultLaunchConfig(), profiles: [], deviceProfiles: {}, deviceAliases: {},
     wirelessTargets: [], automations: [], groups: []
@@ -139,7 +139,7 @@ export function configView(config: AppConfigV3): PersistedConfig {
       concurrencyLimit: group.concurrencyLimit,
       description: group.description
     })),
-    locale: config.locale, muteNotifications: config.appearance.muteNotifications,
+    locale: config.locale, theme: config.appearance.theme, muteNotifications: config.appearance.muteNotifications,
     minimizeToTray: config.defaults.minimizeToTray, killAdbOnQuit: config.defaults.killAdbOnQuit,
     bossKeyEnabled: config.shortcuts.bossKeyEnabled, bossKeyAccelerator: config.shortcuts.bossKeyAccelerator,
     autoSelectFirstDevice: config.defaults.autoSelectFirstDevice, autoLaunchDevices

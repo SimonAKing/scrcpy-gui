@@ -209,6 +209,11 @@ const autoLaunchAttempted = new Set<string>()
 const trackerStatus = ref<DeviceTrackerEvent['status']>('stopped')
 const trackerSource = ref<DeviceTrackerEvent['source']>('track')
 
+const themeOptions: Array<{ value: PersistedConfig['theme']; label: string; icon: string }> = [
+  { value: 'system', label: 'themeSystem', icon: 'M4 4h16v12H4zM9 20h6M12 16v4' },
+  { value: 'light', label: 'themeLight', icon: 'M8 12a4 4 0 1 0 8 0a4 4 0 1 0-8 0M12 2v2M12 20v2M2 12h2M20 12h2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4' },
+  { value: 'dark', label: 'themeDark', icon: 'M20 14.5A8.5 8.5 0 0 1 9.5 4a8.5 8.5 0 1 0 10.5 10.5z' }
+]
 const t = (key: string): string => translate(config.locale, key)
 const isMac = navigator.platform.toLowerCase().includes('mac')
 const runtimeVersion = (binary: 'scrcpy' | 'adb'): string => {
@@ -1570,6 +1575,12 @@ onBeforeUnmount(() => {
         </button>
       </nav>
       <div class="top-actions">
+        <div class="theme-toggle" role="radiogroup" :aria-label="t('theme')">
+          <label v-for="option in themeOptions" :key="option.value" :title="t(option.label)">
+            <input v-model="config.theme" type="radio" name="theme" :value="option.value" :aria-label="t(option.label)" />
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path :d="option.icon" /></svg>
+          </label>
+        </div>
         <select v-model="config.locale" aria-label="Language">
           <option value="en">English</option><option value="ko-KR">한국어</option><option value="zh-CN">简体中文</option><option value="zh-TW">繁體中文</option><option value="ru">Русский</option>
         </select>

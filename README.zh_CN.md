@@ -47,6 +47,7 @@ scrcpy 是 Genymobile 维护的高性能轻量工具。它可以通过 USB 或 T
 - 等到 scrcpy 真正启动后才报告成功，失败时直接保留 stderr 日志
 - 可关闭弹窗通知、最小化到系统托盘
 - 自动识别系统语言，支持英文、简体中文、繁体中文和俄语
+- 浅色与深色主题，可跟随系统或固定选择
 - Electron Renderer 沙箱、context isolation、受限 IPC，不通过 shell 拼接并执行参数
 - Windows、macOS、Linux 自动验证与发布构建
 
