@@ -18,7 +18,9 @@ const artifacts = {
   ],
   win32: [
     { file: `scrcpy-win64-v${VERSION}.zip`, arch: 'x64', sha256: '5b12172b3264b2889f4583ee64752ce832e29bc8b1089dca81093459697165db' },
-    { file: `scrcpy-win32-v${VERSION}.zip`, arch: 'ia32', sha256: 'fa57b36622a53b6aec74c5e5b5c08236165efa445c4f186d48f176ebf9c24eec' }
+    { file: `scrcpy-win32-v${VERSION}.zip`, arch: 'ia32', sha256: 'fa57b36622a53b6aec74c5e5b5c08236165efa445c4f186d48f176ebf9c24eec' },
+    // scrcpy 4.1 has no Windows Arm64 bundle; Windows runs the x64 one through emulation.
+    { file: `scrcpy-win64-v${VERSION}.zip`, arch: 'arm64', sha256: '5b12172b3264b2889f4583ee64752ce832e29bc8b1089dca81093459697165db' }
   ],
   linux: [
     { file: `scrcpy-linux-x86_64-v${VERSION}.tar.gz`, arch: 'x64', sha256: 'ad56ae8bfeedf41e824945c11dbf55fcb092b3e615b9b486f48a50e30d389635' }

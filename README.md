@@ -62,7 +62,7 @@ Release packages work without configuring `PATH`. If you choose another `scrcpy`
 
 Download the package for your platform from [GitHub Releases](https://github.com/SimonAKing/scrcpy-gui/releases):
 
-- **Windows:** x64 or 32-bit x86 installer (`.exe`) / portable `.zip`
+- **Windows:** x64, Arm64, or 32-bit x86 installer (`.exe`) / portable `.zip`
 - **macOS:** Intel or Apple Silicon `.dmg` / `.zip`
 - **Linux:** `.AppImage`, Debian (`.deb`), Arch (`.pacman`), or portable `.tar.gz`
 

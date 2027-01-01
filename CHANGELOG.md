@@ -6,6 +6,7 @@
 
 - Add Korean (`ko-KR`) interface language, including system-locale detection on first launch, persisted language selection, and a localized tray menu.
 - Add in-app checks and updates for the latest stable official scrcpy bundle and its included adb, with platform-specific downloads, SHA-256 verification, persistent runtime selection, and a switch back to the original bundled version (#236, thanks @lorypelli).
+- Add native Windows Arm64 installer and portable builds. The bundled scrcpy 4.1 runtime is x64 and runs through emulation; the in-app runtime update installs the official Arm64 scrcpy.
 
 ## 2.5.0
 

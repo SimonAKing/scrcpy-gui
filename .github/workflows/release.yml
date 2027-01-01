@@ -19,10 +19,15 @@ jobs:
           - os: windows-latest
             command: npm run dist:win
             artifact: Windows
+          - os: windows-11-arm
+            command: npm run dist:win-arm64
+            artifact: Windows-arm64
+            optional: true
           - os: ubuntu-latest
             command: npm run dist:linux
             artifact: Linux
     runs-on: ${{ matrix.os }}
+    continue-on-error: ${{ matrix.optional || false }}
     env:
       CSC_IDENTITY_AUTO_DISCOVERY: 'false'
     steps:
@@ -37,10 +42,13 @@ jobs:
       - run: npm ci
       - run: npm test
       - run: ${{ matrix.command }}
+        env:
+          # Without this, electron-builder 26.15.3 makes an Arm64 installer that leaves out the EXE and DLL files.
+          ELECTRON_BUILDER_7Z_FILTER: ${{ matrix.artifact == 'Windows-arm64' && 'BCJ' || '' }}
       - name: Smoke packaged bundled runtime
         run: npm run smoke:packaged-runtime
       - name: Build Chocolatey package
-        if: runner.os == 'Windows'
+        if: matrix.artifact == 'Windows'
         shell: pwsh
         run: |
           $version = (Get-Content package.json | ConvertFrom-Json).version

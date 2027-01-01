@@ -79,6 +79,7 @@ for (const archive of archives) {
     }
     console.log(`Verified packaged runtime from ${archive}.`)
   } finally {
-    await rm(temporary, { recursive: true, force: true })
+    // Windows on Arm can keep the files of an emulated program locked for a moment after it exits.
+    await rm(temporary, { recursive: true, force: true, maxRetries: 10, retryDelay: 500 })
   }
 }
