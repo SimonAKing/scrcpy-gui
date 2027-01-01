@@ -62,7 +62,7 @@ scrcpy 是 Genymobile 维护的高性能轻量工具。它可以通过 USB 或 T
 
 从 [GitHub Releases](https://github.com/SimonAKing/scrcpy-gui/releases) 下载对应平台的软件包：
 
-- **Windows：**x64 或 32 位 x86 安装程序（`.exe`）/ 免安装 `.zip`
+- **Windows：**x64、Arm64 或 32 位 x86 安装程序（`.exe`）/ 免安装 `.zip`
 - **macOS：**Intel 或 Apple 芯片版本的 `.dmg` / `.zip`
 - **Linux：**`.AppImage`、Debian（`.deb`）、Arch（`.pacman`）或免安装 `.tar.gz`
 

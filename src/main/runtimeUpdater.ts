@@ -150,8 +150,9 @@ export class RuntimeUpdater {
         const details = await executeCommand('tar', ['-tvf', archivePath], 30_000)
         validateArchiveListing(names.stdout, details.stdout, root)
         await executeCommand('tar', ['-xf', archivePath, '-C', extracted, '--strip-components=1'], 60_000)
-        await this.verify(extracted, release.version)
+        // Move first: Windows on Arm can keep emulated programs such as adb.exe locked after verification runs them.
         await rename(extracted, destination)
+        await this.verify(destination, release.version)
         // Recheck after the download: a session may have started in the meantime.
         this.canActivate()
         await writeFile(join(staging, 'active'), `${id}\n`)
@@ -160,7 +161,7 @@ export class RuntimeUpdater {
         activated = true
         this.release = undefined
       } finally {
-        if (!activated) await rm(destination, { recursive: true, force: true })
+        if (!activated) await rm(destination, { recursive: true, force: true, maxRetries: 10, retryDelay: 500 })
         await rm(staging, { recursive: true, force: true })
       }
     })
